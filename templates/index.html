@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDFEasy: free PDF tools</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#0d0d0f;color:#f2f2f2;font-family:"Segoe UI",Arial,sans-serif}
+.mono{font-family:Consolas,"Courier New",monospace;text-transform:uppercase;letter-spacing:.12em}
+nav{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #26262a;position:sticky;top:0;background:#0d0d0f;z-index:10}
+nav .left{display:flex;align-items:center}
+.logo{padding:14px 22px;font-weight:800;font-size:18px;border-right:1px solid #26262a}
+nav a{color:#9a9aa2;text-decoration:none;font-size:12px;padding:20px 14px}
+nav a.on{background:#fff;color:#0d0d0f;margin-left:12px;padding:8px 12px}
+nav a.cta{background:#fff;color:#0d0d0f;font-weight:700;padding:21px 26px}
+
+.hero{position:relative;overflow:hidden;min-height:820px;display:flex;align-items:center;justify-content:center;padding:40px 16px;text-align:center}
+.wheel{position:absolute;left:50%;top:50%;width:0;height:0;z-index:1;transform:rotate(var(--w,0deg));--r:330px}
+.ring{position:absolute;left:0;top:0;border-radius:50%;border:1px solid #1d1d22;transform:translate(-50%,-50%)}
+.r1{width:660px;height:660px;border-top-color:#2f7d1f;border-left-color:#7a1d12}
+.r2{width:440px;height:440px;border-right-color:#1b3fd8;border-bottom-color:#4b2a8a}
+.r3{width:920px;height:920px;border-top-color:#2a2a30}
+.tile{position:absolute;left:-42px;top:-42px;width:84px;height:84px;display:block;text-decoration:none;transform:rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * (var(--a) + var(--w,0deg))))}
+.ic{width:84px;height:84px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:38px;background:var(--c);box-shadow:0 0 40px var(--c);transition:transform .2s}
+.tile:hover .ic{transform:scale(1.18)}
+.tile .lb{position:absolute;left:50%;top:94px;transform:translateX(-50%);font-size:11px;color:#c9c9d0;white-space:nowrap}
+
+.hero-in{position:relative;z-index:2;max-width:440px;pointer-events:none}
+.hero-in .btn{pointer-events:auto}
+.big{font-size:clamp(40px,7vw,78px);font-weight:900;letter-spacing:-.02em;margin:0;line-height:1}
+.sub{font-size:clamp(20px,2.4vw,26px);font-weight:700;margin:20px 0 10px}
+.lead{color:#9a9aa2;font-size:16px;line-height:1.6;margin:0 auto;max-width:400px}
+.ta{color:#7c7c85;font-size:15px;margin:8px 0}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;font-size:12px;font-weight:700;padding:16px 22px;text-decoration:none;border:1px solid #fff}
+.btn.w{background:#fff;color:#0d0d0f}
+.btn.o{background:transparent;color:#fff}
+.btn:hover{opacity:.85}
+.strip{margin-top:24px;color:#6a6a72;font-size:11px}
+.hint{position:absolute;bottom:18px;left:0;right:0;z-index:2;color:#5c5c64;font-size:11px}
+.mtools{display:none}
+
+section{max-width:620px;margin:0 auto;padding:60px 16px;scroll-margin-top:60px}
+section h2{font-size:34px;margin:0 0 6px}
+.panel{border:1px solid #26262a;background:#131316;padding:28px;margin-top:22px;transition:border-color .3s}
+section:target .panel{border-color:#fff}
+input[type=file]{color:#c9c9d0;margin:6px 0 14px;width:100%}
+input[type=file]::file-selector-button{background:#fff;color:#0d0d0f;border:0;padding:10px 16px;font-weight:700;margin-right:12px;cursor:pointer}
+input[type=text],select{width:100%;background:#0d0d0f;color:#fff;border:1px solid #33333a;padding:12px;font-size:15px;margin-bottom:16px}
+button{background:#fff;color:#0d0d0f;border:0;padding:15px 26px;font-size:13px;font-weight:700;cursor:pointer;width:100%}
+button:hover{opacity:.85}
+.err{max-width:620px;margin:20px auto 0;background:#2a1212;border:1px solid #7a1d12;color:#ff9b8f;padding:14px}
+footer{border-top:1px solid #26262a;text-align:center;padding:26px;color:#6a6a72;font-size:11px}
+footer a{color:#9a9aa2}
+
+@media(max-width:800px){
+.wheel,.hint{display:none}
+.hero{min-height:auto;padding:70px 16px 50px;flex-direction:column}
+.mtools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px;position:relative;z-index:2;width:100%;max-width:440px}
+.mtools a{background:#131316;border:1px solid #26262a;color:#fff;text-decoration:none;padding:16px;font-size:12px}
+nav a:not(.cta):not(.on){display:none}
+}
+.big{display:grid;width:fit-content;margin:0 auto;cursor:pointer;pointer-events:auto}
+.big span{grid-area:1/1;text-align:center}
+.big .ta2{opacity:0;font-size:.6em;align-self:center;line-height:1.2}
+.big:hover .en,.big:active .en{opacity:0}
+.big:hover .ta2,.big:active .ta2{opacity:1}
+.big:hover,.big:active{animation:glitch .55s steps(2,end) 1}
+@keyframes glitch{
+0%{transform:none;text-shadow:none;clip-path:inset(0)}
+15%{transform:translate(-6px,2px);text-shadow:5px 0 #ff2a2a,-5px 0 #19e6ff;clip-path:inset(0 0 60% 0)}
+30%{transform:translate(6px,-2px);text-shadow:-5px 0 #ff2a2a,5px 0 #19e6ff;clip-path:inset(45% 0 0 0)}
+45%{transform:translate(-4px,0);text-shadow:4px 0 #ff2a2a,-4px 0 #19e6ff;clip-path:inset(0)}
+60%{transform:translate(4px,1px);text-shadow:3px 0 #ff2a2a,-3px 0 #19e6ff;clip-path:inset(20% 0 30% 0)}
+80%{transform:translate(-2px,0);text-shadow:2px 0 #ff2a2a,-2px 0 #19e6ff;clip-path:inset(0)}
+100%{transform:none;text-shadow:none;clip-path:inset(0)}
+}
+</style>
+</head>
+<body>
+<nav>
+<div class="left"><span class="logo">PDFEasy</span><a class="mono on" href="#top">Home</a><a class="mono" href="#merge">Merge</a><a class="mono" href="#split">Split</a><a class="mono" href="#images">Images</a><a class="mono" href="#rotate">Rotate</a></div>
+<a class="mono cta" href="#merge">Start free</a>
+</nav>
+
+<div class="hero" id="top">
+<div class="wheel" id="wheel">
+<div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+<a class="tile" href="#merge" style="--a:0deg;--c:#f0a81a"><div class="ic">&#128206;</div><span class="lb mono">Merge</span></a>
+<a class="tile" href="#split" style="--a:90deg;--c:#17a35a"><div class="ic">&#9986;&#65039;</div><span class="lb mono">Split</span></a>
+<a class="tile" href="#images" style="--a:180deg;--c:#d9482c"><div class="ic">&#128247;</div><span class="lb mono">Images</span></a>
+<a class="tile" href="#rotate" style="--a:270deg;--c:#1c8a9a"><div class="ic">&#128260;</div><span class="lb mono">Rotate</span></a>
+</div>
+
+<div class="hero-in">
+<h1 class="big"><span class="en">PDFEASY</span><span class="ta2">பிடிஎஃப் ஈஸி</span></h1>
+<p class="sub">Simple PDF tools. Free to use.</p>
+<p class="lead">Merge, split, rotate, and make PDFs from images. No sign up. Your files are never saved.</p>
+<p class="ta">எளிய PDF கருவிகள். இலவசம். உங்கள் கோப்புகள் சேமிக்கப்படாது.</p>
+<div class="btns">
+<a class="btn w mono" href="#merge">Merge PDF</a>
+<a class="btn o mono" href="#split">Split PDF</a>
+</div>
+<div class="strip mono">No subscription · Files not saved</div>
+</div>
+
+<div class="mtools mono">
+<a href="#merge">Merge</a><a href="#split">Split</a><a href="#images">Images</a><a href="#rotate">Rotate</a>
+</div>
+<div class="hint mono">Move your cursor left and right. Click an icon.</div>
+</div>
+
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+
+<section id="merge">
+<h2>Merge PDF</h2>
+<p class="ta">Join many PDF files into one.</p>
+<p class="ta">பல PDF கோப்புகளை ஒன்றாக இணைக்கவும்.</p>
+<form class="panel" action="/merge" method="post" enctype="multipart/form-data">
+<input type="file" name="pdfs" accept=".pdf" multiple required>
+<button class="mono" type="submit">Merge PDF</button>
+</form>
+</section>
+
+<section id="split">
+<h2>Split PDF</h2>
+<p class="ta">Take some pages out of a PDF.</p>
+<p class="ta">PDF-இல் இருந்து சில பக்கங்களை எடுக்கவும்.</p>
+<form class="panel" action="/split" method="post" enctype="multipart/form-data">
+<input type="file" name="pdf" accept=".pdf" required>
+<input type="text" name="pages" placeholder="Pages, for example 2-5" required>
+<button class="mono" type="submit">Split PDF</button>
+</form>
+</section>
+
+<section id="images">
+<h2>Images to PDF</h2>
+<p class="ta">Put your photos into one PDF.</p>
+<p class="ta">உங்கள் படங்களை ஒரு PDF ஆக்கவும்.</p>
+<form class="panel" action="/images" method="post" enctype="multipart/form-data">
+<input type="file" name="images" accept="image/*" multiple required>
+<button class="mono" type="submit">Make PDF</button>
+</form>
+</section>
+
+<section id="rotate">
+<h2>Rotate PDF</h2>
+<p class="ta">Turn all pages of a PDF.</p>
+<p class="ta">PDF பக்கங்களை சுழற்றவும்.</p>
+<form class="panel" action="/rotate" method="post" enctype="multipart/form-data">
+<input type="file" name="pdf" accept=".pdf" required>
+<select name="angle">
+<option value="90">Turn right (90 degrees)</option>
+<option value="180">Upside down (180 degrees)</option>
+<option value="270">Turn left (270 degrees)</option>
+</select>
+<button class="mono" type="submit">Rotate PDF</button>
+</form>
+</section>
+
+<footer class="mono">PDFEasy · Your files are not saved on our server · <a href="/privacy">Privacy</a></footer>
+
+<script>
+var hero = document.querySelector(".hero");
+var wheel = document.getElementById("wheel");
+var target = 0;
+var current = 0;
+
+hero.addEventListener("mousemove", function (e) {
+  var box = hero.getBoundingClientRect();
+  var x = (e.clientX - box.left) / box.width;
+  target = (x - 0.5) * 70;
+});
+
+hero.addEventListener("mouseleave", function () {
+  target = 0;
+});
+
+function tick() {
+  current += (target - current) * 0.07;
+  wheel.style.setProperty("--w", current.toFixed(2) + "deg");
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
